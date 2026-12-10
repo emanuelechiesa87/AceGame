@@ -19,7 +19,7 @@ export const COMPANIONS: CompanionDef[] = [
   {
     id: 'comp_zip', name: 'Zip', role: 'assaltatore',
     description: 'Volpe mozzo iperattiva. Prima colpisce, poi chiede.',
-    stats: { maxHp: 55, atk: 12, def: 2, spd: 15 }, chargeMax: 3,
+    stats: { maxHp: 65, atk: 12, def: 4, spd: 15 }, chargeMax: 3,
     auto: { id: 'zip_dash', name: 'Scatto', description: 'Colpisce il bersaglio.', target: 'enemy', when: 'always', effects: [{ kind: 'damage', mult: 1 }] },
     special: { id: 'zip_comet', name: 'Coda Cometa', description: 'Danno 120% a tutti i nemici.', target: 'allEnemies', effects: [{ kind: 'damage', mult: 1.2 }] },
   },
@@ -27,14 +27,14 @@ export const COMPANIONS: CompanionDef[] = [
   {
     id: 'comp_ottavio', name: 'Ottavio', role: 'cannoniere',
     description: 'Polpo artigliere flemmatico, un cannoncino per tentacolo. Lento a prendere la mira, ma quando spara si sente.',
-    stats: { maxHp: 60, atk: 13, def: 3, spd: 5 }, chargeMax: 4,
+    stats: { maxHp: 70, atk: 13, def: 5, spd: 5 }, chargeMax: 4,
     auto: { id: 'ottavio_shot', name: 'Cannonata', description: 'Un turno accende la miccia, quello dopo spara: danno 200%.', target: 'enemy', when: 'fuse', effects: [{ kind: 'damage', mult: 2 }] },
     special: { id: 'ottavio_broadside', name: 'Bordata', description: 'Tre colpi da 90% sul bersaglio.', target: 'enemy', effects: [{ kind: 'damage', mult: 0.9, hits: 3 }] },
   },
   {
     id: 'comp_strillo', name: 'Strillo', role: 'vedetta',
     description: 'Gabbiano di coffa che urla prima di tutti. Se un nemico carica un colpo, gli piomba addosso e glielo fa perdere.',
-    stats: { maxHp: 45, atk: 10, def: 2, spd: 16 }, chargeMax: 3,
+    stats: { maxHp: 55, atk: 10, def: 4, spd: 16 }, chargeMax: 3,
     auto: { id: 'strillo_alarm', name: 'Allarme', description: 'Colpisce chi sta caricando e gli fa perdere la carica (una volta per nemico).', target: 'enemy', when: 'enemyCharging', effects: [{ kind: 'damage', mult: 1 }] },
     special: { id: 'strillo_screech', name: 'Strilli di Coffa', description: 'Tutti i nemici Vulnerabili e Indeboliti (-25% ATT) per 2 turni.', target: 'allEnemies', effects: [{ kind: 'status', status: 'vulnerable', turns: 2 }, { kind: 'status', status: 'weak', turns: 2, value: 0.25 }] },
   },

@@ -24,8 +24,8 @@ describe('createRunState', () => {
     r.artifactIds = ['art_basalt_core'];
     const s = effectiveStats(r);
     expect(s.atk).toBe(BALANCE.player.baseAtk + 2);
-    expect(s.maxHp).toBe(BALANCE.player.baseHp + 10);
-    expect(s.def).toBe(BALANCE.player.baseDef + 4);
+    expect(s.maxHp).toBe(BALANCE.player.baseHp + 25 + 10);
+    expect(s.def).toBe(BALANCE.player.baseDef + 3 + 4);
     expect(s.spd).toBe(BALANCE.player.baseSpd - 2);
   });
 

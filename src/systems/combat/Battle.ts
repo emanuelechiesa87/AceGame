@@ -677,10 +677,14 @@ export class Battle {
         break;
       }
       case 'bubble': {
-        const boss = target.kind === 'enemy' && ENEMY_BY_ID.get(target.defId)?.tier === 'boss';
-        const turns = boss ? 1 : eff.turns;
-        this.addStatus(target, { id: 'bubble', turns, value: this.rawPower(actor, eff.popMult, isPower) });
-        ev.push({ t: 'status', target: target.uid, status: 'bubble', turns });
+        // 0.14.0: i boss non restano chiusi, la bolla scoppia subito
+        if (target.kind === 'enemy' && ENEMY_BY_ID.get(target.defId)?.tier === 'boss') {
+          ev.push({ t: 'bubbled', uid: target.uid, pop: true });
+          this.applyDamage(target, this.mitigate(target, this.rawPower(actor, eff.popMult, isPower)), ev, 'hero', false, 'pop');
+          break;
+        }
+        this.addStatus(target, { id: 'bubble', turns: eff.turns, value: this.rawPower(actor, eff.popMult, isPower) });
+        ev.push({ t: 'status', target: target.uid, status: 'bubble', turns: eff.turns });
         break;
       }
       case 'mine': {

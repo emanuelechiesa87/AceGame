@@ -140,7 +140,7 @@ describe('Poteri dei frutti', () => {
     expect(ev.some((e) => e.t === 'damage' && e.kind === 'pop' && e.target === 'e0')).toBe(true);
   });
 
-  it('nei boss la bolla dura al massimo 1 turno', () => {
+  it('nei boss la bolla scoppia subito (0.14.0)', () => {
     const b = setup('fruit_bubble', ['en_pudding_king']);
     b.act({ type: 'power', abilityId: 'pw_bubble', targetUid: 'e0' });
     const b2 = new Battle({
@@ -150,8 +150,9 @@ describe('Poteri dei frutti', () => {
     }, new Rng(3));
     b2.start(); b2.energy = 5;
     const ev = b2.act({ type: 'power', abilityId: 'pw_bubble_2', targetUid: 'e0' });
-    const st = ev.find((e) => e.t === 'status' && e.status === 'bubble');
-    expect(st && st.t === 'status' ? st.turns : 0).toBe(1);
+    expect(ev.some((e) => e.t === 'status' && e.status === 'bubble')).toBe(false);
+    expect(ev.some((e) => e.t === 'damage' && e.kind === 'pop' && e.target === 'e0')).toBe(true);
+    expect(b2.unit('e0')!.statuses.some((s) => s.id === 'bubble')).toBe(false);
   });
 
   it('Seme-Mina esplode all\'inizio del turno del nemico', () => {
