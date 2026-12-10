@@ -47,6 +47,8 @@ export interface Unit {
 export interface EnemyScale { hp: number; atk: number; tier?: Partial<Record<'normal' | 'elite' | 'boss', { hp: number; atk: number }>> }
 
 export interface BattleMods {
+  /** 0.13.0 · «La marea sale»: ATT in più dei nemici per ogni round dopo il primo. */
+  risingTide?: number;
   powerDamageMult: number;
   surviveLethalOnce: boolean;
   /** Rinforzo dei nemici dell'area (anche quelli evocati). */
@@ -152,6 +154,7 @@ export type BattleEvent =
   | { t: 'energy'; value: number }
   | { t: 'charge'; uid: string; value: number }
   | { t: 'round'; n: number }
+  | { t: 'tide'; pct: number }
   | { t: 'end'; result: 'victory' | 'defeat' }
   | { t: 'melt'; target: string; amount: number }
   /** Turno saltato dentro la bolla; `pop` = la bolla scoppia subito dopo. */

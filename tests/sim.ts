@@ -59,7 +59,7 @@ export function playRun(seed: number, forceFruit?: string, strategy: Strategy = 
         enemies: enemies.map((id, i) => makeEnemyUnit(id, `e${i}`, ctl.enemyScale)),
         powers: ctl.battlePowers(),
         potions: run.potions,
-        mods: ctl.battleMods(),
+        mods: ctl.battleMods(node),
       }, ctl.rng);
       b.start();
       let turns = 0;
@@ -145,7 +145,7 @@ function expectedHit(b: Battle, e: Unit): number {
   // F1: il bersaglio è deciso in anticipo; i colpi caricati sono più forti
   const share = mv.target === 'allEnemies' ? 1 : mv.target === 'enemy' ? (e.aimUid === b.hero.uid ? 1 : 0) : 0;
   const boost = e.chargeState === 'release' ? BALANCE.combat.charged.mult : e.chargeState === 'windup' ? 0 : 1;
-  const atk = e.atk * (1 + statusVal(e, 'atkUp')) * (1 - statusVal(e, 'weak'));
+  const atk = e.atk * (1 + statusVal(e, 'atkUp') + b.tideBonus(e)) * (1 - statusVal(e, 'weak'));
   const shield = statusVal(b.hero, 'shield');
   return Math.max(0, atk * mult * boost * mitig(b.hero.def) * share - shield / Math.max(1, b.enemies().length));
 }

@@ -272,10 +272,19 @@ export class Battle {
       this.energy = Math.min(this.energyMax, this.energy + C.energyPerRound + eel);
       ev.push({ t: 'energy', value: this.energy });
     }
+    const tide = this.tideBonus();
+    if (tide > 0) ev.push({ t: 'tide', pct: Math.round(tide * 100) });
     this.queue = this.alive()
       .slice()
       .sort((a, b) => this.effSpd(b) - this.effSpd(a) || (a.side === b.side ? 0 : a.side === 'ally' ? -1 : 1) || a.order - b.order)
       .map((u) => u.uid);
+  }
+
+  /** 0.13.0 · «La marea sale»: ATT in più dei nemici in questo round (0 se la regola non vale). */
+  tideBonus(u?: Unit): number {
+    const k = this.mods.risingTide ?? 0;
+    if (!k || this.round < 2 || (u && u.side !== 'enemy')) return 0;
+    return k * (this.round - 1);
   }
 
   /** Velocità effettiva (rallentamenti inclusi): decide l'ordine del round. */
@@ -327,7 +336,7 @@ export class Battle {
 
   /** ATT "grezzo" di chi lancia un potere ritardato (mina, bolla). */
   private rawPower(actor: Unit, mult: number, isPower: boolean): number {
-    return this.atkOf(actor) * (1 + this.statusValue(actor, 'atkUp')) * (1 - this.statusValue(actor, 'weak')) * mult * (isPower ? this.mods.powerDamageMult : 1);
+    return this.atkOf(actor) * (1 + this.statusValue(actor, 'atkUp') + this.tideBonus(actor)) * (1 - this.statusValue(actor, 'weak')) * mult * (isPower ? this.mods.powerDamageMult : 1);
   }
 
   private companionTurn(u: Unit, ev: BattleEvent[]): void {
@@ -577,7 +586,7 @@ export class Battle {
         for (let h = 0; h < (eff.hits ?? 1) && target.hp > 0 && actor.hp > 0; h++) {
           if (this.rng.next() < this.statusValue(target, 'evade')) { ev.push({ t: 'dodge', target: target.uid }); continue; }
           if (isPower && this.hasStatus(target, 'immune')) { ev.push({ t: 'immune', target: target.uid }); continue; }
-          const atkUp = this.statusValue(actor, 'atkUp');
+          const atkUp = this.statusValue(actor, 'atkUp') + this.tideBonus(actor);
           let dmg = this.atkOf(actor) * (1 + atkUp) * (1 - this.statusValue(actor, 'weak')) * eff.mult;
           if (actor.side === 'ally' && this.mods.poisonedVulnMult && this.hasStatus(target, 'poison')) dmg *= this.mods.poisonedVulnMult;
           if (isPower) dmg *= this.mods.powerDamageMult;

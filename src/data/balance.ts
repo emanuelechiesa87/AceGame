@@ -55,6 +55,11 @@ export const BALANCE = {
      * squadra si sta formando, resta com'era. Prima, chi saltava un incontro non poteva quasi vincere.
      */
     teamFromArea: 1,
+    /**
+     * 0.13.0 · «La marea sale»: negli scontri normali, dal 2° round, i nemici guadagnano questa quota
+     * di ATT a ogni round (per mare: 0 = primo). Rende pericolosi gli scontri lunghi nei mari 3-4.
+     */
+    risingTide: [0, 0, 0.12, 0.3],
     team: [{ hp: 0.55, atk: 0.55 }, { hp: 0.7, atk: 0.7 }, { hp: 0.85, atk: 0.85 }, { hp: 1.03, atk: 1.03 }],
     /** Ritocchi per grado: scontri normali che logorano, boss meno "muro" (fase 6). */
     tier: {

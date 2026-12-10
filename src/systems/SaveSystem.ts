@@ -57,7 +57,7 @@ export function parseSave(raw: string): PersistentGameState {
     metCompanionIds: arr(data.metCompanionIds),
     hallOfFame: Array.isArray(data.hallOfFame) ? data.hallOfFame.slice(0, BALANCE.limits.hallOfFameSize) : [],
     runLog: Array.isArray(data.runLog) ? data.runLog.filter((r) => r && typeof r === 'object' && Array.isArray(r.stats?.areas)).slice(0, 10) : [],
-    seen: { intro: data.seen?.intro === true, companionHint: data.seen?.companionHint === true },
+    seen: { intro: data.seen?.intro === true, companionHint: data.seen?.companionHint === true, risingTide: data.seen?.risingTide === true },
     maxTideUnlocked: clampTide(data.maxTideUnlocked),
     bestTideByFruit: cleanTides(data.bestTideByFruit),
     selectedTide: Math.min(clampTide(data.selectedTide), clampTide(data.maxTideUnlocked)),

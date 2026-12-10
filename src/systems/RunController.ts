@@ -147,7 +147,7 @@ export class RunController {
   private recordOutsideHeal(amount: number): void { if (amount > 0) this.areaStats.healedOutside += amount; }
 
   /** Modificatori della battaglia dati da artefatti ed eventi (unico punto, usato da scena e simulazione). */
-  battleMods(): BattleMods {
+  battleMods(node?: NodeType): BattleMods {
     const a = this.arts;
     const sum = (f: (x: ArtifactDef) => number | undefined) => a.reduce((m, x) => m + (f(x) ?? 0), 0);
     const pick = <T>(f: (x: ArtifactDef) => T | undefined) => a.map(f).find((v) => v !== undefined);
@@ -167,6 +167,7 @@ export class RunController {
       guardEnergyBonus: sum((x) => x.guardEnergyBonus),
       reviveOncePct: pearl,
       enemyStartHpPct: this.run.nextBattleEnemyHpPct,
+      risingTide: node === 'battle' ? BALANCE.enemies.risingTide[this.run.areaIndex] || undefined : undefined,
       eliteAffixes: Math.max(this.run.areaIndex >= 2 ? 2 : 1, this.tx.eliteAffixMin),
       chargedMult: this.tx.chargedMult,
       parryShield: sum((x) => x.parryShield) || undefined,

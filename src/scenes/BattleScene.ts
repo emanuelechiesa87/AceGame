@@ -55,6 +55,8 @@ export class BattleScene extends BaseScene {
   private specialButtons = new Map<string, Phaser.GameObjects.Container>();
   private enemyIds: string[] = [];
   private log!: Phaser.GameObjects.Text;
+  /** 0.13.0: indicatore della marea (ATT in più dei nemici). */
+  private tideLabel?: Phaser.GameObjects.Text;
   private frame!: BattleFrame;
   /** Telecamera dell'interfaccia: il pannello azioni resta fermo mentre la telecamera di gioco zooma sull'azione. */
   private uiCam!: Phaser.Cameras.Scene2D.Camera;
@@ -86,7 +88,7 @@ export class BattleScene extends BaseScene {
     if (saved) {
       this.node = saved.node;
       this.enemyIds = saved.enemyIds;
-      this.battle = Battle.restore(saved.battle, ctl.battlePowers(), ctl.battleMods(), ctl.rng);
+      this.battle = Battle.restore(saved.battle, ctl.battlePowers(), ctl.battleMods(this.node), ctl.rng);
     } else {
       const stats = effectiveStats(run);
       this.enemyIds = ctl.enemyGroup(this.node);
@@ -97,7 +99,7 @@ export class BattleScene extends BaseScene {
           enemies: this.enemyIds.map((id, i) => makeEnemyUnit(id, `e${i}`, ctl.enemyScale)),
           powers: ctl.battlePowers(),
           potions: run.potions,
-          mods: ctl.battleMods(),
+          mods: ctl.battleMods(this.node),
         },
         ctl.rng,
       );
@@ -139,9 +141,26 @@ export class BattleScene extends BaseScene {
         const opening = this.battle.start();
         this.saveBattle();
         if (this.node === 'boss') await this.bossLine(this.enemyIds[0]);
+        if (this.battle.tideBonus() === 0 && (ctl.battleMods(this.node).risingTide ?? 0) > 0 && !GameSession.save.data.seen?.risingTide) await this.tideNotice();
         await this.play(opening);
       }
       this.afterResolve();
+    });
+  }
+
+  /** 0.13.0: alla prima battaglia con «La marea sale» si spiega la regola (tocco per chiudere). */
+  private tideNotice(): Promise<void> {
+    GameSession.save.update((s) => (s.seen = { ...s.seen, risingTide: true }));
+    return new Promise((resolve) => {
+      const y = this.bannerY;
+      const c = this.add.container(0, 0).setDepth(650);
+      const shade = this.add.rectangle(-400, -800, 1520, 2880, 0x1f1633, 0.45).setOrigin(0).setInteractive();
+      const box = panel(this, 50, y - 130, 620, 260, COLORS.panel, 0.97);
+      const title = addTitle(this, GAME_WIDTH / 2, y - 82, 'LA MAREA SALE', 40).setColor('#7fd8ff');
+      const text = addBody(this, GAME_WIDTH / 2, y + 10, 'Da qui in poi, negli scontri normali i nemici picchiano più forte a ogni round. Abbatti in fretta chi fa più male!', 28, '#fff7e6').setWordWrapWidth(560);
+      const tap = addBody(this, GAME_WIDTH / 2, y + 96, 'tocca per continuare', 20, '#f1d7a8');
+      c.add([shade, box, title, text, tap]);
+      shade.once('pointerup', () => { c.destroy(); resolve(); });
     });
   }
 
@@ -247,6 +266,9 @@ export class BattleScene extends BaseScene {
     this.actionPanel = this.add.container(0, 0).setDepth(260);
     this.energyPips = this.add.container(0, 0).setDepth(261);
     addBody(this, 40, top + 14, 'ENERGIA', 20, '#ffcf3a').setOrigin(0, 0.5).setDepth(261);
+    this.tideLabel = (GameSession.ctl?.battleMods(this.node).risingTide ?? 0) > 0
+      ? addBody(this, GAME_WIDTH - 36, top + 14, '', 22, '#7fd8ff').setOrigin(1, 0.5).setDepth(261)
+      : undefined;
 
     const mk = (x: number, y: number, label: string, act: () => void, opts = {}) => {
       const b = new Button(this, x, y, label, () => this.onAction(act), { width: 300, height: 104, fontSize: 46, ...opts });
@@ -290,6 +312,7 @@ export class BattleScene extends BaseScene {
   private updateHud(): void { this.uiWrap(() => this.updateHudInner()); }
 
   private updateHudInner(): void {
+    this.tideLabel?.setText(`MAREA · ATT nemici +${Math.round(this.battle.tideBonus() * 100)}%`);
     this.energyPips.removeAll(true);
     for (let i = 0; i < this.battle.energyMax; i++) {
       const g = this.add.graphics();
@@ -503,6 +526,13 @@ export class BattleScene extends BaseScene {
       const s = this.speed;
       switch (e.t) {
         case 'round': if (e.n > 1) this.log.setText(`Round ${e.n}`); break;
+        case 'tide': {
+          this.log.setText(`La marea sale: ATT nemici +${e.pct}%`);
+          this.tideLabel?.setText(`MAREA · ATT nemici +${e.pct}%`);
+          for (const u of this.battle.enemies()) { const v = this.views.get(u.uid); if (v) floatText(this, v.x, v.topY, 'ATT +', '#7fd8ff', 30, s); }
+          await wait(this, 260 / s);
+          break;
+        }
         case 'turn': lastUser = e.uid; break;
         case 'use': {
           const v = this.views.get(e.uid);

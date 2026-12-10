@@ -21,9 +21,9 @@ describe('Storia (0.12.0)', () => {
   it('quello già visto resta nel salvataggio; i salvataggi vecchi non l\'hanno visto', () => {
     const s = emptyPersistentState();
     s.seen = { intro: true };
-    expect(parseSave(JSON.stringify(s)).seen).toEqual({ intro: true, companionHint: false });
+    expect(parseSave(JSON.stringify(s)).seen).toEqual({ intro: true, companionHint: false, risingTide: false });
     const old = { ...emptyPersistentState() } as Record<string, unknown>;
     delete old.seen;
-    expect(parseSave(JSON.stringify(old)).seen).toEqual({ intro: false, companionHint: false });
+    expect(parseSave(JSON.stringify(old)).seen).toEqual({ intro: false, companionHint: false, risingTide: false });
   });
 });
